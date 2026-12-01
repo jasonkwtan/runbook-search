@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - language: java-kotlin
+          - language: go
             build-mode: manual
           - language: javascript-typescript
             build-mode: none
@@ -46,9 +46,10 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
-      - name: Compile Java sources for CodeQL
+      - name: Build Go sources for CodeQL
         if: matrix.build-mode == 'manual'
-        run: mise exec -- ./backend/mvnw -f backend/pom.xml --batch-mode test-compile
+        working-directory: backend
+        run: go build ./...
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:${{ matrix.language }}

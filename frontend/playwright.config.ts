@@ -11,8 +11,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: '../backend/mvnw -f ../backend/pom.xml spring-boot:run',
-      env: { SERVER_ADDRESS: '127.0.0.1' },
+      command: 'go -C ../backend run ./cmd/runbook-search',
       url: 'http://127.0.0.1:18080/api/health',
       timeout: 120_000,
       reuseExistingServer: false,

@@ -2,13 +2,13 @@
 
 Runbook Search is a planned internal tool for on-call engineers. Ask a question, get an answer grounded in runbooks your team can read, and follow a citation to the exact revision. If the available documents do not support an answer, the app should say so.
 
-The baseline includes a React landing page, a Spring Boot health endpoint, and a PostgreSQL migration for runbooks and their revisions.
+The baseline includes a React landing page, a Go health endpoint, and a PostgreSQL migration for runbooks and their revisions.
 
 ## Getting started
 
-The local baseline runs a React landing page, a Spring Boot API, and PostgreSQL. Use Bash in WSL with Git, mise, direnv, and Docker Compose.
+The local baseline runs a React landing page, a Go API, and PostgreSQL. Use Bash in WSL with Git, mise, direnv, just, and Docker Compose.
 
-Clone the repository, install the locked Java and Node.js versions, and create a local configuration file.
+Clone the repository, install the locked Go and Node.js versions, and create a local configuration file.
 
 ```bash
 git clone https://github.com/jasonkwtan/runbook-search.git
@@ -22,7 +22,7 @@ Set `POSTGRES_PASSWORD` in `.env` to a private local value before starting Postg
 ```bash
 direnv allow
 docker compose up -d --wait postgres
-direnv exec . mise exec -- ./backend/mvnw -f backend/pom.xml spring-boot:run
+just backend-run
 ```
 
 In a second terminal from the repository root, install frontend dependencies and start Vite.
@@ -36,7 +36,7 @@ Open [localhost:25173](http://localhost:25173). The page shows the result of `GE
 
 ## Configuration
 
-Compose reads `.env` directly. `direnv exec .` loads the same settings for Spring Boot.
+Compose reads `.env` directly. `direnv exec .` loads the same settings for the Go backend.
 
 | Variable | Purpose |
 | --- | --- |
@@ -45,14 +45,14 @@ Compose reads `.env` directly. `direnv exec .` loads the same settings for Sprin
 | `POSTGRES_PASSWORD` | Local password used to initialize the database |
 | `POSTGRES_PORT` | Optional PostgreSQL host port (defaults to `25432`) |
 
-PostgreSQL binds to IPv4 loopback and uses a separate Compose volume. Spring Boot listens on `18080` and Vite on `25173` so the local stack can run alongside LoginGuard. Stop the app and Vite with Ctrl+C and stop PostgreSQL with `docker compose stop postgres`.
+PostgreSQL binds to IPv4 loopback and uses a separate Compose volume. The Go API listens on `18080` and Vite on `25173` so the local stack can run alongside LoginGuard. Stop the app and Vite with Ctrl+C and stop PostgreSQL with `docker compose stop postgres`.
 
 ## Development
 
 Run these checks from the repository root after installing frontend dependencies and starting PostgreSQL.
 
 ```bash
-direnv exec . mise exec -- ./backend/mvnw -f backend/pom.xml verify
+just backend-test
 mise exec -- npm --prefix frontend run verify
 ```
 
@@ -68,7 +68,7 @@ Use `just --list` to see local shortcuts. See [development tooling](docs/develop
 
 ## Architecture
 
-The [React and TypeScript frontend](frontend/) calls Spring Boot through Vite. The [backend](backend/) exposes aggregate health and denies other requests by default. Flyway applies [versioned migrations](backend/src/main/resources/db/migration/) to PostgreSQL 17.
+The [React and TypeScript frontend](frontend/) calls the Go API through Vite. The [backend](backend/) exposes aggregate health and denies other requests by default. The Go backend applies the [initial schema](backend/migrations/) to PostgreSQL 17 and can adopt an existing database initialized by the original Flyway migration.
 
 ## Project plan
 
@@ -76,7 +76,7 @@ See the [roadmap](docs/ROADMAP.md) for delivery phases, the index replay accepta
 
 ## First milestone
 
-Use two teams, two runbooks and a Spring Boot reader app. Plan to adopt LoginGuard's session integration once available. Enforce document permissions in this app before returning text or adding it to a model prompt. Keep permission checks and ingest experiments runnable with local fixtures while LoginGuard develops independently.
+Use two teams, two runbooks and a Go reader API. Plan to integrate the separate Java LoginGuard service once its authentication interface is ready. Enforce document permissions in this app before returning text or adding it to a model prompt. Keep permission checks and ingest experiments runnable with local fixtures while LoginGuard develops independently.
 
 ## Learning questions
 

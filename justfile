@@ -13,13 +13,16 @@ db-down:
 db-logs:
     docker compose logs -f postgres
 
-# Start the Spring Boot backend.
+# Start the Go backend.
 backend-run:
-    direnv exec . mise exec -- ./backend/mvnw -f backend/pom.xml spring-boot:run
+    direnv exec . mise exec -- go -C backend run ./cmd/runbook-search
 
 # Run backend tests and verification checks.
 backend-test:
-    direnv exec . mise exec -- ./backend/mvnw -f backend/pom.xml verify
+    cd backend && test -z "$(mise exec -- gofmt -l cmd internal migrations)"
+    mise exec -- go -C backend vet ./...
+    direnv exec . env RUNBOOK_TEST_POSTGRES=1 mise exec -- go -C backend test -race -count=1 -coverprofile=coverage.out ./...
+    mise exec -- go -C backend build ./...
 
 # Start the Vite development server.
 frontend-dev:
@@ -33,7 +36,7 @@ frontend-build:
 frontend-test:
     mise exec -- npm --prefix frontend run verify
 
-# Run the browser and accessibility tests with Spring Boot and Vite preview.
+# Run the browser and accessibility tests with the Go backend and Vite preview.
 browser-test: frontend-build
     direnv exec . mise exec -- npm --prefix frontend run test:e2e
 
