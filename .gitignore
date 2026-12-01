@@ -6,9 +6,10 @@
 **/test-results/
 *.tsbuildinfo
 
-# Java build output
-**/target/
-*.class
+# Backend build and coverage output
+/backend/runbook-search
+/backend/coverage.out
+/backend/target/
 
 # Local environment and credentials
 .env
