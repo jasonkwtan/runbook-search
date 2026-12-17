@@ -41,3 +41,31 @@ h2 {
   margin-block: 0 0.5rem;
   font-size: 1rem;
 }
+
+section + section {
+  margin-top: 1rem;
+}
+
+.runbook-form fieldset {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.runbook-form input,
+.runbook-form textarea,
+.runbook-form button {
+  font: inherit;
+  padding: 0.65rem;
+}
+
+.runbook-form textarea {
+  resize: vertical;
+}
+
+.runbook-form button {
+  justify-self: start;
+}

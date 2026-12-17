@@ -1,6 +1,8 @@
 package com.runbooksearch;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -29,11 +31,17 @@ class HealthAccessTests {
                 .andExpect(content().json("{\"status\":\"UP\"}", JsonCompareMode.STRICT));
     }
 
+    @Test
+    void deniesSubmissionWithoutTheLocalProfileEvenWithACsrfToken() throws Exception {
+        mvc.perform(post("/api/runbooks").with(csrf())).andExpect(status().isForbidden());
+    }
+
     @ParameterizedTest
     @CsvSource({
         "HEAD, /api/health",
         "GET, /api/health/db",
         "GET, /api/runbooks",
+        "GET, /api/runbooks/submission-token",
         "POST, /api/health",
         "GET, /actuator/health",
         "GET, /logout"

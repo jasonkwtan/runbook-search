@@ -4,15 +4,17 @@ Runbook Search helps on-call engineers find answers in runbooks they can access 
 
 ## Scope and starting point
 
+The two learning goals are distributed systems and retrieval-augmented generation (RAG). Use Spring Boot, PostgreSQL, and Kafka to study what users see when the database and search index disagree or a component fails. Then measure how retrieval quality affects the answers a model can support.
+
 The [project brief](../README.md) defines the first milestone around two teams, two runbooks, and a Spring Boot reader app. Use fixed local identities and permissions for the experiments. Adopt LoginGuard’s tested Spring Boot session integration when it is ready. Runbook Search owns document permissions and, eventually, tool execution permissions.
 
 ## Delivery phases
 
 | Phase | Build or exercise | Evidence to close the phase |
 | --- | --- | --- |
-| 1 · Kafka indexing and concurrency | Define competing-edit and freshness behavior. Exercise late and duplicate events, consumer restart and replay, runbook deletion, and access revocation using controlled checkpoints. | The first milestone scenario is repeatable. The index converges on the latest committed revision, and a stale event cannot restore deleted content. A revoked reader loses access even while the index lags. |
-| 2 · Compare search and LLM answers | Run direct retrieval and retrieval-augmented answers against the same corpus, access rules, and fixed question set. | Report usable results, exact-revision citation accuracy, claim support, appropriate abstention, access isolation, median and p95 latency, and cost per query. Use the results to decide where generated answers help. |
-| 3 · Evaluate separate deployments | Keep the query API and asynchronous indexer distinct in responsibility. Exercise indexing bursts, a worker restart, and a backfill alongside normal queries. | Record query latency, indexing lag, and recovery time. Split deployments if isolated failures, separate scaling, or recurring release conflicts show a benefit that outweighs the added operating cost. |
+| 1 · Reliable revision indexing | Start with one committed revision reaching keyword search through Kafka. Store the revision and its outgoing event in the same PostgreSQL transaction. Run the Spring Boot consumer independently so it can fail or restart while uploads continue. | Stop Kafka during a write and confirm the event arrives after recovery. Replay duplicate and older events and confirm the index converges on the latest committed revision. Verify that deletes and access revocation take effect while indexing lags. |
+| 2 · Retrieval and RAG | Establish a keyword-search baseline. Compare chunking and embedding-based retrieval on the same runbooks. Give the model authorized, current passages and have it cite exact revisions or abstain when evidence is insufficient. | Measure whether retrieval finds the expected evidence, then score answer support, citation accuracy, abstention, access isolation, latency, and cost. Compare direct search and generated answers on the same questions. |
+| 3 · Fault isolation and recovery | Trace a revision from the API through Kafka to the indexer. Observe API latency, consumer lag, and recovery during indexing bursts, a worker restart, and a backfill. | Demonstrate which requests can continue during an indexer outage and how long recovery takes. Use those measurements to decide whether additional deployment boundaries would help. |
 
 Phase 2 starts with 24 cases across answerable questions, insufficient evidence, superseded instructions, and cross-team or revoked access. Record the expected response, allowed supporting revisions, and any forbidden evidence per case. Treat unauthorized text in a result, citation, or model input as a failed run.
 
@@ -26,7 +28,7 @@ Phase 2 starts with 24 cases across answerable questions, insufficient evidence,
 | The runbook is deleted | Withhold its content as soon as the deletion is visible to the reader app. Once indexing catches up, replay must leave the runbook absent. |
 | The available evidence is insufficient | Say so. Direct search can still show relevant authorized results, and generated answers should abstain from unsupported claims. |
 
-Use authoritative permission and revision checks before returning evidence or adding it to a model prompt. Record how concurrent edits are accepted or rejected at the source and how the tests determine which revisions actually committed.
+Use authoritative permission and revision checks before returning evidence or adding it to a model prompt. An edit supplies the revision it started from. The source locks the runbook and appends the next revision only if that starting revision is still current. An editor whose write is rejected reloads before retrying. Tests read committed revision rows to establish the accepted order.
 
 ## First milestone acceptance scenario
 

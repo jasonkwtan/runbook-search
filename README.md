@@ -36,6 +36,8 @@ Open [localhost:25173](http://localhost:25173). The page shows the result of `GE
 
 ## Configuration
 
+To try the submission form, start the backend with `SPRING_PROFILES_ACTIVE=local-submission just backend-run` and refresh the frontend. Enter a title and Markdown content. A successful submission displays the runbook ID and revision 1. Use this profile only with local fixtures on loopback. It allows submissions without signing in.
+
 Compose reads `.env` directly. `direnv exec .` loads the same settings for Spring Boot.
 
 | Variable | Purpose |

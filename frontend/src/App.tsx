@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import RunbookSubmission from './RunbookSubmission'
 
 function App() {
   const [backendStatus, setBackendStatus] = useState('Checking…')
@@ -39,6 +40,7 @@ function App() {
         <h2 id="service-heading">Service status</h2>
         <output>Backend status: {backendStatus}</output>
       </section>
+      <RunbookSubmission />
     </main>
   )
 }

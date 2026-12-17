@@ -10,7 +10,11 @@ afterEach(() => {
 test('reports that the backend is up after a successful health response', async () => {
   vi.stubGlobal(
     'fetch',
-    vi.fn().mockResolvedValue(Response.json({ status: 'UP' })),
+    vi.fn(async (path: string) =>
+      path === '/api/health'
+        ? Response.json({ status: 'UP' })
+        : new Response(null, { status: 403 }),
+    ),
   )
 
   render(<App />)
